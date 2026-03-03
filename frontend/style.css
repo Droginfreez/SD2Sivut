@@ -278,3 +278,13 @@ button {
     cursor: pointer;
     font-size: 20px;
 }
+.nation-chip.active {
+    background-color: #ffcc00; /* Kullanvärinen korostus */
+    color: #000;
+    border-color: #fff;
+    box-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+}
+
+/* Voit myös säätää puoli-nappien värejä */
+.allies-main.active { background-color: #2e5a88 !important; color: white; }
+.axis-main.active { background-color: #882e2e !important; color: white; }

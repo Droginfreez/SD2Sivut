@@ -1,11 +1,14 @@
-// 1. Supabase-asetukset (Varmista, että nämä ovat samat kuin index.html-sivulla)
+// 1. Supabase-asetukset
 const supabaseUrl = 'https://sezekwwoeyggqnaxpewq.supabase.co';
 const supabaseKey = 'sb_publishable_iFIyJFawL7_1NtFFxrSjUA_f-o5_oPT';
-const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+// Alustetaan supabase vain, jos sitä ei ole vielä alustettu (estää redeclaration-virheen)
+if (typeof supabase === 'undefined') {
+    var supabase = supabase.createClient(supabaseUrl, supabaseKey);
+}
 
 let adminDivisions = [];
 
-// 2. Maasuodatuksen tiedot (jotta ryhmittely näyttää samalta kuin etusivulla)
 const nationsMap = [
     { name: "Neuvostoliitto", range: [1, 24], side: "Allies" },
     { name: "Jugoslavia", range: [25, 25], side: "Allies" },
@@ -28,18 +31,7 @@ function getNationInfo(id) {
     return nationsMap.find(n => id >= n.range[0] && id <= n.range[1]);
 }
 
-// 3. Suojaus: Tarkistetaan onko käyttäjä kirjautunut
-async function checkAuth() {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-        // Jos ei olla kirjautuneena, palataan etusivulle
-        window.location.href = 'index.html';
-    } else {
-        fetchAdminDivisions();
-    }
-}
-
-// 4. Haetaan divisioonat tietokannasta
+// Haetaan divisioonat tietokannasta
 async function fetchAdminDivisions() {
     const { data, error } = await supabase
         .from('divisions')
@@ -54,9 +46,10 @@ async function fetchAdminDivisions() {
     }
 }
 
-// 5. Piirretään hallintapaneelin näkymä
+// Piirretään hallintapaneelin näkymä
 function renderAdmin() {
     const container = document.getElementById('main-content');
+    if (!container) return;
     container.innerHTML = '';
     
     let currentSide = "";
@@ -92,13 +85,11 @@ function renderAdmin() {
             <div class="admin-status">${div.is_banned ? '❌ PELATTU' : '✅ VAPAA'}</div>
         `;
         
-        // Klikkaus vaihtaa tilan tietokannassa
         card.onclick = () => toggleBan(div.id, div.is_banned);
         grid.appendChild(card);
     });
 }
 
-// 6. Divisioonan bannaaminen/vapauttaminen
 async function toggleBan(id, currentStatus) {
     const { error } = await supabase
         .from('divisions')
@@ -108,16 +99,14 @@ async function toggleBan(id, currentStatus) {
     if (error) {
         alert("Päivitys epäonnistui: " + error.message);
     }
-    // fetch hoitaa päivittämisen, mutta reaaliaikaisuus hoitaa sen myös automaattisesti
 }
 
-// 7. KAIKKIEN nollaaminen (Vain adminille)
 async function resetBans() {
     if (confirm("Haluatko varmasti nollata KAIKKI divisioonat vapaiksi?")) {
         const { error } = await supabase
             .from('divisions')
             .update({ is_banned: false })
-            .neq('id', 0); // Valitsee kaikki
+            .neq('id', 0);
 
         if (error) {
             alert("Nollaus epäonnistui: " + error.message);
@@ -125,13 +114,12 @@ async function resetBans() {
     }
 }
 
-// 8. Uloskirjautuminen
 async function logout() {
     await supabase.auth.signOut();
     window.location.href = 'index.html';
 }
 
-// 9. Reaaliaikainen seuranta (jos muutat tilaa toisella laitteella)
+// Reaaliaikainen seuranta
 supabase
   .channel('admin_changes')
   .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'divisions' }, () => {
@@ -139,5 +127,19 @@ supabase
   })
   .subscribe();
 
-// Alustus
-checkAuth();
+// Tarkistetaan istunto heti, kun sivu latautuu
+document.addEventListener('DOMContentLoaded', async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+        // Jos on jo kirjautunut, näytetään admin-paneeli
+        const loginForm = document.getElementById('login-form');
+        const adminControls = document.getElementById('admin-controls');
+        const adminNav = document.getElementById('admin-nav');
+        
+        if (loginForm) loginForm.style.display = 'none';
+        if (adminControls) adminControls.style.display = 'block';
+        if (adminNav) adminNav.style.display = 'flex';
+        
+        fetchAdminDivisions();
+    }
+});
