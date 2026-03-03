@@ -1,0 +1,31 @@
+<div id="login-form">
+    <h2>Admin kirjautuminen</h2>
+    <input type="email" id="email" placeholder="Sähköposti">
+    <input type="password" id="pw" placeholder="Salasana">
+    <button onclick="login()">Kirjaudu sisään</button>
+</div>
+
+<div id="admin-controls" style="display:none;">
+    <h2>Tervetuloa Admin! Klikkaa divisioonaa merkitäksesi sen pelatuksi.</h2>
+    <div id="main-content"></div> </div>
+
+<script>
+// Supabase-kirjautuminen
+async function login() {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('pw').value;
+    
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: password,
+    });
+
+    if (error) {
+        alert("Kirjautuminen epäonnistui: " + error.message);
+    } else {
+        document.getElementById('login-form').style.display = 'none';
+        document.getElementById('admin-controls').style.display = 'block';
+        fetchDivisions(); // Haetaan divisioonat tietokannasta
+    }
+}
+</script>
