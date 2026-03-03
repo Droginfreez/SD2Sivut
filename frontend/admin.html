@@ -6,7 +6,7 @@
     <title>SD2 Tracker - Admin Hallinta</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="admin-script.js"></script>
+    <script src="admin-script.js" defer></script>
 </head>
 <body>
 
@@ -27,48 +27,10 @@
     </div>
 
     <div id="admin-controls" style="display:none;">
-        <p style="text-align: center; color: #aaa;">Klikkaa divisioonaa vaihtaaksesi sen tilaa (Vapaa/Pelattu).</p>
+        <p style="text-align: center; color: #aaa;">Klikkaa divisioonaa vaihtaaksesi sen tilaa.</p>
         <div id="main-content"></div>
     </div>
 </div>
 
-<script src="admin-script.js"></script>
-
-<script>
-// Pieni apufunktio kirjautumiseen, joka käyttää admin-script.js:n supabase-yhteyttä
-async function login() {
-    const email = document.getElementById('email').value; // Sähköpostikenttä
-    const password = document.getElementById('pw').value; // Salasanakenttä
-    
-    // Supabasen valmis komento sähköposti/salasana-kirjautumiseen
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email: email,
-        password: password,
-    });
-
-    if (error) {
-        alert("Kirjautuminen epäonnistui: " + error.message);
-    } else {
-        // Piilotetaan lomake ja näytetään hallintatyökalut
-        document.getElementById('login-form').style.display = 'none';
-        document.getElementById('admin-controls').style.display = 'block';
-        document.getElementById('admin-nav').style.display = 'flex';
-        fetchAdminDivisions(); // Haetaan data tietokannasta
-    }
-}
-// Tarkistetaan automaattisesti, onko istunto jo voimassa
-window.onload = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (session) {
-        // Jos käyttäjä on jo kirjautunut, hypätään suoraan hallintaan
-        document.getElementById('login-form').style.display = 'none';
-        document.getElementById('admin-controls').style.display = 'block';
-        document.getElementById('admin-nav').style.display = 'flex';
-        if (typeof fetchAdminDivisions === "function") {
-            fetchAdminDivisions();
-        }
-    }
-};
-</script>
 </body>
 </html>

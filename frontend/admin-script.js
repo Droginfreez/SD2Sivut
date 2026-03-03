@@ -143,3 +143,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         fetchAdminDivisions();
     }
 });
+async function login() {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('pw').value;
+    
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: password,
+    });
+
+    if (error) {
+        alert("Kirjautuminen epäonnistui: " + error.message);
+    } else {
+        // Skriptin DOMContentLoaded-kuuntelija huomaa kirjautumisen 
+        // ja vaihtaa näkymän automaattisesti, mutta voimme auttaa sitä:
+        location.reload(); 
+    }
+}
