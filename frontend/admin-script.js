@@ -1,0 +1,143 @@
+// 1. Supabase-asetukset (Varmista, että nämä ovat samat kuin index.html-sivulla)
+const supabaseUrl = 'https://sezekwwoeyggqnaxpewq.supabase.co';
+const supabaseKey = 'sb_publishable_iFIyJFawL7_1NtFFxrSjUA_f-o5_oPT';
+const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+let adminDivisions = [];
+
+// 2. Maasuodatuksen tiedot (jotta ryhmittely näyttää samalta kuin etusivulla)
+const nationsMap = [
+    { name: "Neuvostoliitto", range: [1, 24], side: "Allies" },
+    { name: "Jugoslavia", range: [25, 25], side: "Allies" },
+    { name: "USA", range: [26, 33], side: "Allies" },
+    { name: "Ranska", range: [34, 37], side: "Allies" },
+    { name: "Britit & Commonwealth", range: [38, 48], side: "Allies" },
+    { name: "Puola", range: [49, 51], side: "Allies" },
+    { name: "Vapaa Italia", range: [52, 52], side: "Allies" },
+    { name: "Tšekkoslovakia", range: [53, 55], side: "Allies" },
+    { name: "Romania (Allies)", range: [56, 58], side: "Allies" },
+    { name: "Bulgaria (Allies)", range: [59, 59], side: "Allies" },
+    { name: "Saksa", range: [60, 105], side: "Axis" },
+    { name: "Unkari", range: [106, 111], side: "Axis" },
+    { name: "Suomi", range: [112, 114], side: "Axis" },
+    { name: "Romania (Axis)", range: [115, 117], side: "Axis" },
+    { name: "Fasistinen Italia", range: [118, 118], side: "Axis" }
+];
+
+function getNationInfo(id) {
+    return nationsMap.find(n => id >= n.range[0] && id <= n.range[1]);
+}
+
+// 3. Suojaus: Tarkistetaan onko käyttäjä kirjautunut
+async function checkAuth() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+        // Jos ei olla kirjautuneena, palataan etusivulle
+        window.location.href = 'index.html';
+    } else {
+        fetchAdminDivisions();
+    }
+}
+
+// 4. Haetaan divisioonat tietokannasta
+async function fetchAdminDivisions() {
+    const { data, error } = await supabase
+        .from('divisions')
+        .select('*')
+        .order('id', { ascending: true });
+
+    if (error) {
+        console.error("Virhe haettaessa dataa:", error);
+    } else {
+        adminDivisions = data;
+        renderAdmin();
+    }
+}
+
+// 5. Piirretään hallintapaneelin näkymä
+function renderAdmin() {
+    const container = document.getElementById('main-content');
+    container.innerHTML = '';
+    
+    let currentSide = "";
+    let sideDiv = null;
+
+    adminDivisions.forEach((div) => {
+        const info = getNationInfo(div.id);
+        const cleanName = div.file_name.replace(/^\d+\.?/, '').replace('.png', '').replace(/_/g, ' ');
+
+        if (info.side !== currentSide) {
+            currentSide = info.side;
+            sideDiv = document.createElement('div');
+            sideDiv.className = currentSide === "Allies" ? "allies-section" : "axis-section";
+            sideDiv.innerHTML = `<div class="side-header ${currentSide === 'Allies' ? 'allies-main' : 'axis-main'}">${currentSide === 'Allies' ? 'LIITTOUTUNEET (ADMIN)' : 'AKSELIVALLAT (ADMIN)'}</div>`;
+            container.appendChild(sideDiv);
+        }
+
+        let nSection = sideDiv.querySelector(`[data-nation="${info.name}"]`);
+        if (!nSection) {
+            nSection = document.createElement('div');
+            nSection.className = "nation-section";
+            nSection.setAttribute('data-nation', info.name);
+            nSection.innerHTML = `<div class="nation-header">${info.name}</div><div class="grid"></div>`;
+            sideDiv.appendChild(nSection);
+        }
+
+        const grid = nSection.querySelector('.grid');
+        const card = document.createElement('div');
+        card.className = `card admin-card ${div.is_banned ? 'banned' : ''}`;
+        card.innerHTML = `
+            <img src="deckit/${div.file_name}" alt="${cleanName}">
+            <div class="card-name">${cleanName}</div>
+            <div class="admin-status">${div.is_banned ? '❌ PELATTU' : '✅ VAPAA'}</div>
+        `;
+        
+        // Klikkaus vaihtaa tilan tietokannassa
+        card.onclick = () => toggleBan(div.id, div.is_banned);
+        grid.appendChild(card);
+    });
+}
+
+// 6. Divisioonan bannaaminen/vapauttaminen
+async function toggleBan(id, currentStatus) {
+    const { error } = await supabase
+        .from('divisions')
+        .update({ is_banned: !currentStatus })
+        .eq('id', id);
+
+    if (error) {
+        alert("Päivitys epäonnistui: " + error.message);
+    }
+    // fetch hoitaa päivittämisen, mutta reaaliaikaisuus hoitaa sen myös automaattisesti
+}
+
+// 7. KAIKKIEN nollaaminen (Vain adminille)
+async function resetBans() {
+    if (confirm("Haluatko varmasti nollata KAIKKI divisioonat vapaiksi?")) {
+        const { error } = await supabase
+            .from('divisions')
+            .update({ is_banned: false })
+            .neq('id', 0); // Valitsee kaikki
+
+        if (error) {
+            alert("Nollaus epäonnistui: " + error.message);
+        }
+    }
+}
+
+// 8. Uloskirjautuminen
+async function logout() {
+    await supabase.auth.signOut();
+    window.location.href = 'index.html';
+}
+
+// 9. Reaaliaikainen seuranta (jos muutat tilaa toisella laitteella)
+supabase
+  .channel('admin_changes')
+  .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'divisions' }, () => {
+    fetchAdminDivisions();
+  })
+  .subscribe();
+
+// Alustus
+checkAuth();

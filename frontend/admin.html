@@ -1,16 +1,40 @@
-<div id="login-form">
-    <h2>Admin kirjautuminen</h2>
-    <input type="email" id="email" placeholder="Sähköposti">
-    <input type="password" id="pw" placeholder="Salasana">
-    <button onclick="login()">Kirjaudu sisään</button>
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SD2 Tracker - Admin Hallinta</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Admin Hallintapaneeli</h1>
+        <div class="controls" id="admin-nav" style="display:none;">
+            <button class="btn-reset" onclick="resetBans()">Nollaa kaikki pelatut</button>
+            <button class="btn-clear" onclick="logout()">Kirjaudu ulos</button>
+        </div>
+    </header>
+
+    <div id="login-form" class="card" style="max-width: 400px; margin: 40px auto; padding: 20px; text-align: center;">
+        <h2>Kirjaudu sisään</h2>
+        <input type="email" id="email" placeholder="Sähköposti" style="width: 100%; padding: 10px; margin: 10px 0;">
+        <input type="password" id="pw" placeholder="Salasana" style="width: 100%; padding: 10px; margin: 10px 0;">
+        <button class="btn-reset" style="width: 100%;" onclick="login()">Kirjaudu</button>
+    </div>
+
+    <div id="admin-controls" style="display:none;">
+        <p style="text-align: center; color: #aaa;">Klikkaa divisioonaa vaihtaaksesi sen tilaa (Vapaa/Pelattu).</p>
+        <div id="main-content"></div>
+    </div>
 </div>
 
-<div id="admin-controls" style="display:none;">
-    <h2>Tervetuloa Admin! Klikkaa divisioonaa merkitäksesi sen pelatuksi.</h2>
-    <div id="main-content"></div> </div>
+<script src="admin-script.js"></script>
 
 <script>
-// Supabase-kirjautuminen
+// Pieni apufunktio kirjautumiseen, joka käyttää admin-script.js:n supabase-yhteyttä
 async function login() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('pw').value;
@@ -25,7 +49,10 @@ async function login() {
     } else {
         document.getElementById('login-form').style.display = 'none';
         document.getElementById('admin-controls').style.display = 'block';
-        fetchDivisions(); // Haetaan divisioonat tietokannasta
+        document.getElementById('admin-nav').style.display = 'flex';
+        fetchAdminDivisions(); // Löytyy admin-script.js tiedostosta
     }
 }
 </script>
+</body>
+</html>
