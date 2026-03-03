@@ -55,6 +55,19 @@ async function login() {
         fetchAdminDivisions(); // Haetaan data tietokannasta
     }
 }
+// Tarkistetaan automaattisesti, onko istunto jo voimassa
+window.onload = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+        // Jos käyttäjä on jo kirjautunut, hypätään suoraan hallintaan
+        document.getElementById('login-form').style.display = 'none';
+        document.getElementById('admin-controls').style.display = 'block';
+        document.getElementById('admin-nav').style.display = 'flex';
+        if (typeof fetchAdminDivisions === "function") {
+            fetchAdminDivisions();
+        }
+    }
+};
 </script>
 </body>
 </html>
