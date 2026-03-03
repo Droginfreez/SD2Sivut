@@ -12,20 +12,11 @@
 <div class="container">
     <header>
         <div class="admin-link">
-    <a href="#" onclick="showLogin()">🔒 Admin</a>
-</div>
+            <a href="admin.html">🔒 Admin</a>
+        </div>
 
-<div id="loginModal" class="modal">
-    <div class="modal-content">
-        <span class="close" onclick="hideLogin()">&times;</span>
-        <h2>Admin-kirjautuminen</h2>
-        <input type="email" id="loginEmail" placeholder="Sähköposti">
-        <input type="password" id="loginPassword" placeholder="Salasana">
-        <button id="loginBtn" onclick="handleLogin()">Kirjaudu</button>
-        <p id="loginError" style="color: red; display: none;"></p>
-    </div>
-</div>
         <h1>Steel Division 2 - Division Tracker</h1>
+        
         <div class="controls">
             <input type="text" id="searchInput" placeholder="Hae divisioonaa..." onkeyup="updateFilters()">
             

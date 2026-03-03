@@ -120,32 +120,7 @@ function render() {
 
 function updateFilters() { render(); }
 
-// 3. ADMIN-KIRJAUTUMINEN
-function showLogin() {
-    document.getElementById('loginModal').style.display = 'block';
-}
 
-function hideLogin() {
-    document.getElementById('loginModal').style.display = 'none';
-}
-
-async function handleLogin() {
-    const email = document.getElementById('loginEmail').value;
-    const password = document.getElementById('loginPassword').value;
-    const errorMsg = document.getElementById('loginError');
-
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email: email,
-        password: password,
-    });
-
-    if (error) {
-        errorMsg.innerText = "Virhe: " + error.message;
-        errorMsg.style.display = 'block';
-    } else {
-        window.location.href = 'admin.html';
-    }
-}
 
 // 4. REAALIAIKAISET TILAUKSET
 supabase
