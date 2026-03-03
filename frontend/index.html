@@ -11,26 +11,23 @@
 
 <div class="container">
     <header>
-        <div class="admin-link">
-            <a href="admin.html">🔒 Admin</a>
-        </div>
 
         <h1>Steel Division 2 - Division Tracker</h1>
         
         <div class="controls">
-    <input type="text" id="searchInput" placeholder="Hae divisioonaa..." onkeyup="updateFilters()">
+            <input type="text" id="searchInput" placeholder="Hae divisioonaa..." onkeyup="updateFilters()">
     
-    <div class="side-filter-group" style="margin-bottom: 15px;">
-        <button id="filter-allies" class="nation-chip allies-main" onclick="toggleSideFilter('Allies')">LIITTOUTUNEET</button>
-        <button id="filter-axis" class="nation-chip axis-main" onclick="toggleSideFilter('Axis')">AKSELIVALLAT</button>
-    </div>
+        <div class="side-filter-group" style="margin-bottom: 15px;">
+            <button id="filter-allies" class="nation-chip allies-main" onclick="toggleSideFilter('Allies')">LIITTOUTUNEET</button>
+            <button id="filter-axis" class="nation-chip axis-main" onclick="toggleSideFilter('Axis')">AKSELIVALLAT</button>
+        </div>
 
-    <div class="filter-group" id="nationFilters"></div>
+        <div class="filter-group" id="nationFilters"></div>
 
-    <div style="margin-top: 15px;">
-        <button class="btn-clear" onclick="clearNationFilters()">Tyhjennä suodattimet</button>
+        <div style="margin-top: 15px;">
+            <button class="btn-clear" onclick="clearNationFilters()">Tyhjennä suodattimet</button>
+        </div>
     </div>
-</div>
     </header>
 
     <div id="main-content"></div>
