@@ -141,14 +141,19 @@ function clearNationFilters() {
 }
 
 // 4. REAALIAIKAISET TILAUKSET
+// Kuunnellaan tietokannan muutoksia livenä
 supabase
-  .channel('public:divisions')
-  .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'divisions' }, payload => {
-    console.log('Muutos havaittu!', payload);
-    fetchDivisions(); // Hakee uuden datan heti kun joku tekee muutoksen
-  })
-  .subscribe();
-
+    .channel('public:divisions')
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'divisions' }, (payload) => {
+        // Päivitetään paikallinen data uuden tiedon mukaiseksi
+        const updatedDiv = payload.new;
+        const index = divisionsData.findIndex(d => d.id === updatedDiv.id);
+        if (index !== -1) {
+            divisionsData[index].is_banned = updatedDiv.is_banned;
+            render(); // Päivitetään näkymä livenä kaikille katsojille
+        }
+    })
+    .subscribe();
 // Alustus: haetaan divisioonat tietokannasta heti alussa
 initNationFilters();
 fetchDivisions();

@@ -115,6 +115,7 @@ function renderAdmin() {
 }
 
 async function toggleBan(id, currentStatus) {
+    // 1. Lähetetään päivitys tietokantaan
     const { error } = await supabase
         .from('divisions')
         .update({ is_banned: !currentStatus })
@@ -122,6 +123,13 @@ async function toggleBan(id, currentStatus) {
 
     if (error) {
         alert("Päivitys epäonnistui: " + error.message);
+    } else {
+        // 2. Päivitetään paikallinen data ilman sivun latausta
+        const divIndex = adminDivisions.findIndex(d => d.id === id);
+        if (divIndex !== -1) {
+            adminDivisions[divIndex].is_banned = !currentStatus;
+            renderAdmin(); // Piirretään hallintapaneeli uudelleen heti
+        }
     }
 }
 
