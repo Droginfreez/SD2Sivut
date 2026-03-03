@@ -26,7 +26,16 @@
     </div>
 
     <div id="admin-controls" style="display:none;">
-        <p style="text-align: center; color: #aaa;">Klikkaa divisioonaa vaihtaaksesi sen tilaa.</p>
+        <div class="controls">
+            <input type="text" id="adminSearch" placeholder="Hae divisioonaa admin-näkymässä..." onkeyup="renderAdmin()" style="width: 100%; max-width: 500px; margin: 0 auto 15px auto; display: block;">
+            
+            <div class="side-filter-group" style="margin-bottom: 15px; display: flex; gap: 10px; justify-content: center;">
+                <button id="filter-allies" class="nation-chip" onclick="toggleSideFilter('Allies')">LIITTOUTUNEET (ADMIN)</button>
+                <button id="filter-axis" class="nation-chip" onclick="toggleSideFilter('Axis')">AKSELIVALLAT (ADMIN)</button>
+            </div>
+        </div>
+
+        <p style="text-align: center; color: #aaa;">Klikkaa divisioonaa vaihtaaksesi sen tilaa (Vapaa/Pelattu).</p>
         <div id="main-content"></div>
     </div>
 </div>

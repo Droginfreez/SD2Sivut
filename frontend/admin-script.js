@@ -67,45 +67,50 @@ function renderAdmin() {
     if (!container) return;
     container.innerHTML = '';
     
+    // Hae hakusana
+    const searchTerm = document.getElementById('adminSearch')?.value.toLowerCase() || "";
+
     let currentSide = "";
     let sideDiv = null;
 
     adminDivisions.forEach((div) => {
         const info = getNationInfo(div.id);
-        
-        // Tarkistetaan Allies/Axis suodatin
-        if (selectedSide && info.side !== selectedSide) return;
-
         const cleanName = div.file_name.replace(/^\d+\.?/, '').replace('.png', '').replace(/_/g, ' ');
 
-        if (info.side !== currentSide) {
-            currentSide = info.side;
-            sideDiv = document.createElement('div');
-            sideDiv.className = currentSide === "Allies" ? "allies-section" : "axis-section";
-            sideDiv.innerHTML = `<div class="side-header ${currentSide === 'Allies' ? 'allies-main' : 'axis-main'}">${currentSide === 'Allies' ? 'LIITTOUTUNEET (ADMIN)' : 'AKSELIVALLAT (ADMIN)'}</div>`;
-            container.appendChild(sideDiv);
-        }
+        // SUODATUSLOGIIKKA
+        const matchesSide = !selectedSide || info.side === selectedSide;
+        const matchesSearch = cleanName.toLowerCase().includes(searchTerm);
 
-        let nSection = sideDiv.querySelector(`[data-nation="${info.name}"]`);
-        if (!nSection) {
-            nSection = document.createElement('div');
-            nSection.className = "nation-section";
-            nSection.setAttribute('data-nation', info.name);
-            nSection.innerHTML = `<div class="nation-header">${info.name}</div><div class="grid"></div>`;
-            sideDiv.appendChild(nSection);
-        }
+        if (matchesSide && matchesSearch) {
+            if (info.side !== currentSide) {
+                currentSide = info.side;
+                sideDiv = document.createElement('div');
+                sideDiv.className = currentSide === "Allies" ? "allies-section" : "axis-section";
+                sideDiv.innerHTML = `<div class="side-header ${currentSide === 'Allies' ? 'allies-main' : 'axis-main'}">${currentSide === 'Allies' ? 'LIITTOUTUNEET' : 'AKSELIVALLAT'}</div>`;
+                container.appendChild(sideDiv);
+            }
 
-        const grid = nSection.querySelector('.grid');
-        const card = document.createElement('div');
-        card.className = `card admin-card ${div.is_banned ? 'banned' : ''}`;
-        card.innerHTML = `
-            <img src="deckit/${div.file_name}" alt="${cleanName}">
-            <div class="card-name">${cleanName}</div>
-            <div class="admin-status">${div.is_banned ? '❌ PELATTU' : '✅ VAPAA'}</div>
-        `;
-        
-        card.onclick = () => toggleBan(div.id, div.is_banned);
-        grid.appendChild(card);
+            let nSection = sideDiv.querySelector(`[data-nation="${info.name}"]`);
+            if (!nSection) {
+                nSection = document.createElement('div');
+                nSection.className = "nation-section";
+                nSection.setAttribute('data-nation', info.name);
+                nSection.innerHTML = `<div class="nation-header">${info.name}</div><div class="grid"></div>`;
+                sideDiv.appendChild(nSection);
+            }
+
+            const grid = nSection.querySelector('.grid');
+            const card = document.createElement('div');
+            card.className = `card admin-card ${div.is_banned ? 'banned' : ''}`;
+            card.innerHTML = `
+                <img src="deckit/${div.file_name}" alt="${cleanName}">
+                <div class="card-name">${cleanName}</div>
+                <div class="admin-status">${div.is_banned ? '❌ PELATTU' : '✅ VAPAA'}</div>
+            `;
+            
+            card.onclick = () => toggleBan(div.id, div.is_banned);
+            grid.appendChild(card);
+        }
     });
 }
 
