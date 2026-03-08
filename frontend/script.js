@@ -1,11 +1,13 @@
+// 1. SUPABASE ALUSTUS
 var supabaseUrl = 'https://sezekwwoeyggqnaxpewq.supabase.co';
 var supabaseKey = 'sb_publishable_iFIyJFawL7_1NtFFxrSjUA_f-o5_oPT';
 var supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
-// Globaali muuttuja divisioonille, jotta renderöinti tietää mitä piirtää
+// Globaalit muuttujat suodatukseen
 let divisionsData = [];
 let selectedNations = [];
-let selectedSide = null; // Voi olla 'Allies', 'Axis' tai null
+let selectedSide = null;    // 'Allies', 'Axis' tai null
+let statusFilter = 'all';   // 'all', 'available', 'banned'
 
 const nationsMap = [
     { name: "Neuvostoliitto", range: [1, 24], side: "Allies" },
@@ -29,7 +31,7 @@ function getNationInfo(id) {
     return nationsMap.find(n => id >= n.range[0] && id <= n.range[1]);
 }
 
-// 1. HAETAAN DATA TIETOKANNASTA
+// 2. DATAN HAKU
 async function fetchDivisions() {
     const { data, error } = await supabase
         .from('divisions')
@@ -44,8 +46,11 @@ async function fetchDivisions() {
     }
 }
 
+// 3. SUODATINLOGIIKKA
 function initNationFilters() {
     const filterContainer = document.getElementById('nationFilters');
+    if (!filterContainer) return;
+    
     nationsMap.forEach(n => {
         const chip = document.createElement('div');
         chip.className = `nation-chip ${n.side === 'Axis' ? 'axis-chip' : ''}`;
@@ -66,29 +71,58 @@ function toggleNationFilter(nationName, element) {
     render();
 }
 
-function clearNationFilters() {
-    selectedNations = [];
-    document.querySelectorAll('.nation-chip').forEach(c => c.classList.remove('active'));
-    render();
-}
 function toggleSideFilter(side) {
+    const alliesBtn = document.getElementById('filter-allies');
+    const axisBtn = document.getElementById('filter-axis');
+
     if (selectedSide === side) {
-        selectedSide = null; // Jos painetaan uudestaan, poistetaan suodatin
-        document.getElementById('filter-allies').classList.remove('active');
-        document.getElementById('filter-axis').classList.remove('active');
+        selectedSide = null;
+        if (alliesBtn) alliesBtn.classList.remove('active');
+        if (axisBtn) axisBtn.classList.remove('active');
     } else {
         selectedSide = side;
-        // Päivitetään nappien ulkoasu
-        document.getElementById('filter-allies').classList.toggle('active', side === 'Allies');
-        document.getElementById('filter-axis').classList.toggle('active', side === 'Axis');
+        if (alliesBtn) alliesBtn.classList.toggle('active', side === 'Allies');
+        if (axisBtn) axisBtn.classList.toggle('active', side === 'Axis');
     }
     render();
 }
-// 2. MUOKATTU RENDER-FUNKTIO (Käyttää divisionsDataa)
+
+function setStatusFilter(status) {
+    statusFilter = status;
+    document.querySelectorAll('.status-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    const activeBtn = document.getElementById(`filter-${status}`);
+    if (activeBtn) activeBtn.classList.add('active');
+    render();
+}
+
+function clearNationFilters() {
+    selectedNations = [];
+    selectedSide = null;
+    statusFilter = 'all';
+    
+    document.getElementById('searchInput').value = '';
+    document.querySelectorAll('.nation-chip').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.status-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('filter-all').classList.add('active');
+    
+    const alliesBtn = document.getElementById('filter-allies');
+    const axisBtn = document.getElementById('filter-axis');
+    if (alliesBtn) alliesBtn.classList.remove('active');
+    if (axisBtn) axisBtn.classList.remove('active');
+    
+    render();
+}
+
+// 4. RENDERÖINTI
 function render() {
     const container = document.getElementById('main-content');
+    if (!container) return;
     container.innerHTML = '';
-    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    
+    const searchInput = document.getElementById('searchInput');
+    const searchTerm = searchInput ? searchInput.value.toLowerCase() : "";
 
     let currentSide = "";
     let sideDiv = null;
@@ -99,12 +133,16 @@ function render() {
         const isBanned = div.is_banned;
         let cleanName = fileName.replace(/^\d+\.?/, '').replace('.png', '').replace(/_/g, ' ');
 
+        // Suodatusasetukset
         const matchesSearch = cleanName.toLowerCase().includes(searchTerm);
         const matchesNation = selectedNations.length === 0 || selectedNations.includes(info.name);
-        // UUSI: Tarkistetaan puoli
         const matchesSide = !selectedSide || info.side === selectedSide;
+        const matchesStatus = statusFilter === 'all' || 
+                             (statusFilter === 'available' && !isBanned) || 
+                             (statusFilter === 'banned' && isBanned);
 
-        if (matchesSearch && matchesNation && matchesSide) {
+        if (matchesSearch && matchesNation && matchesSide && matchesStatus) {
+            // Luodaan puoli-otsikko (Allies/Axis) tarvittaessa
             if (info.side !== currentSide) {
                 currentSide = info.side;
                 sideDiv = document.createElement('div');
@@ -113,7 +151,7 @@ function render() {
                 container.appendChild(sideDiv);
             }
             
-            // ... loput render-logiikasta (nSection, grid ja card) säilyvät ennallaan ...
+            // Luodaan maa-osio (esim. Saksa) tarvittaessa
             let nSection = sideDiv.querySelector(`[data-nation="${info.name}"]`);
             if (!nSection) {
                 nSection = document.createElement('div');
@@ -126,34 +164,30 @@ function render() {
             const grid = nSection.querySelector('.grid');
             const card = document.createElement('div');
             card.className = `card ${isBanned ? 'banned' : ''}`;
-            card.innerHTML = `<img src="deckit/${fileName}" alt="${cleanName}"><div class="card-name">${cleanName}</div>`;
+            card.innerHTML = `
+                <img src="deckit/${fileName}" alt="${cleanName}">
+                <div class="card-name">${cleanName}</div>
+            `;
             grid.appendChild(card);
         }
     });
 }
 
-// Muista päivittää myös clearNationFilters tyhjentämään puoli
-function clearNationFilters() {
-    selectedNations = [];
-    selectedSide = null;
-    document.querySelectorAll('.nation-chip').forEach(c => c.classList.remove('active'));
-    render();
-}
-
-// 4. REAALIAIKAISET TILAUKSET
-// Kuunnellaan tietokannan muutoksia livenä
+// 5. REAALIAIKAINEN SEURANTA (Muutokset näkyvät livenä katsojille)
 supabase
     .channel('public:divisions')
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'divisions' }, (payload) => {
-        // Päivitetään paikallinen data uuden tiedon mukaiseksi
         const updatedDiv = payload.new;
         const index = divisionsData.findIndex(d => d.id === updatedDiv.id);
         if (index !== -1) {
             divisionsData[index].is_banned = updatedDiv.is_banned;
-            render(); // Päivitetään näkymä livenä kaikille katsojille
+            render(); 
         }
     })
     .subscribe();
-// Alustus: haetaan divisioonat tietokannasta heti alussa
-initNationFilters();
-fetchDivisions();
+
+// 6. ALUSTUS SIVUN LATAUTUESSA
+document.addEventListener('DOMContentLoaded', () => {
+    initNationFilters();
+    fetchDivisions();
+});

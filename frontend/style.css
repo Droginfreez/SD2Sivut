@@ -1,3 +1,4 @@
+/* 1. MUUTTUJAT */
 :root {
     --bg: #0f1215;
     --card: #1c2127;
@@ -6,47 +7,52 @@
     --border: #30363d;
     --allies-color: #234d7a;
     --axis-color: #8e2c2c;
+    --header-bg: rgba(15, 18, 21, 0.95); /* Läpinäkyvä tausta sticky-efektille */
 }
 
+/* 2. YLEISET TYYLIT */
 body {
     background-color: var(--bg);
     color: var(--text);
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;
-    padding: 20px;
+    padding: 0; /* Poistettu padding, jotta sticky ulottuu reunoihin */
 }
 
 .container { 
     max-width: 1600px; 
     margin: 0 auto; 
+    padding: 0 20px 20px 20px;
 }
 
+/* 3. STICKY-OSIO (Navigaatio ja suodattimet) */
 header {
     text-align: center;
     padding: 20px 0;
-    position: sticky;
-    top: 0;
-    background: var(--bg);
-    z-index: 100;
     border-bottom: 1px solid var(--border);
+    background: var(--bg);
 }
 
 .controls {
-    margin: 15px 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: var(--bg); /* Estää kortteja näkymästä läpi rullattaessa */
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    gap: 15px;
     align-items: center;
+    gap: 15px;
 }
 
-/* Maa-suodattimet */
+/* 4. SUODATTIMET JA HAKU */
 .filter-group {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    max-width: 1000px;
-    margin-top: 10px;
+    max-width: 1200px;
 }
 
 .nation-chip {
@@ -58,39 +64,45 @@ header {
     font-size: 0.85rem;
     transition: all 0.2s ease;
     user-select: none;
+    color: var(--text);
 }
 
 .nation-chip:hover {
     border-color: #555;
+    background: #363d44;
 }
 
+/* Aktiivisten nappien tyylit ilman ylivaluvaa hohtoa */
 .nation-chip.active {
     background: #58a6ff;
     color: #000;
-    border-color: #58a6ff;
+    border-color: #fff;
     font-weight: bold;
 }
 
 .nation-chip.axis-chip.active {
     background: #f44336;
-    border-color: #f44336;
+    border-color: #fff;
+    color: white;
 }
 
 input[type="text"] {
-    padding: 10px 20px;
+    padding: 10px 25px;
     width: 320px;
     border-radius: 25px;
     border: 1px solid var(--border);
     background: #24292e;
     color: white;
     outline: none;
+    font-size: 1rem;
 }
 
 input[type="text"]:focus {
     border-color: #58a6ff;
+    box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.3);
 }
 
-/* Otsikot */
+/* 5. OSASTO-OTSIKOT */
 .side-header {
     padding: 15px;
     margin: 40px 0 10px 0;
@@ -98,13 +110,20 @@ input[type="text"]:focus {
     text-transform: uppercase;
     font-weight: 900;
     text-align: center;
-    border-radius: 5px;
+    border-radius: 8px;
     letter-spacing: 3px;
+    color: white;
 }
-.allies-main { background: var(--allies-color); box-shadow: 0 4px 15px rgba(35, 77, 122, 0.4); }
-.axis-main { background: var(--axis-color); box-shadow: 0 4px 15px rgba(142, 44, 44, 0.4); }
 
-.nation-section { margin-bottom: 30px; }
+.allies-main { 
+    background: var(--allies-color); 
+    border-bottom: 4px solid #1a3a5c;
+}
+
+.axis-main { 
+    background: var(--axis-color); 
+    border-bottom: 4px solid #6d2121;
+}
 
 .nation-header {
     padding: 10px 20px;
@@ -114,40 +133,39 @@ input[type="text"]:focus {
     font-weight: bold;
     color: #c9d1d9;
     font-size: 1.1rem;
+    border-radius: 0 4px 4px 0;
 }
-.axis-section .nation-header { border-left-color: #f44336; }
 
-/* Ruudukko ja Kortit */
-/* Ruudukko: pakotetaan 5 saraketta isolla näytöllä, 
-   mutta joustetaan jos näyttö on kapea */
+.axis-section .nation-header { 
+    border-left-color: #f44336; 
+}
+
+/* 6. GRID JA KORTIT */
 .grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr); /* 5 kuvaa per rivi */
+    grid-template-columns: repeat(5, 1fr);
     gap: 20px;
     margin-bottom: 40px;
 }
-
-/* Jos haluat mieluummin 4 per rivi, muuta yllä oleva: 
-   grid-template-columns: repeat(4, 1fr); */
 
 .card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 15px; /* Enemmän tilaa sisälle */
+    padding: 15px;
     text-align: center;
     cursor: pointer;
     position: relative;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    overflow: hidden; /* Pitää sisällön siistinä */
 }
 
 .card:hover { 
-    transform: scale(1.03); /* Kevyt suurennus hoverissa */
-    background: #21262d; 
+    transform: translateY(-5px);
     border-color: #58a6ff;
+    background: #21262d;
     z-index: 2;
 }
 
@@ -156,34 +174,25 @@ input[type="text"]:focus {
     height: auto; 
     border-radius: 8px; 
     margin-bottom: 12px;
-    /* Poistetaan harmaasävy, jos haluat kuvien olevan kirkkaita 
-       (banni-tila hoitaa oman harmauden) */
+    display: block;
 }
 
 .card-name { 
-    font-size: 0.9rem; /* Hieman isompi teksti */
+    font-size: 0.9rem;
     font-weight: 600;
     color: #f0f6fc; 
-    min-height: 40px; 
+    min-height: 45px; 
     display: flex; 
     align-items: center; 
     justify-content: center;
-    line-height: 1.3;
+    line-height: 1.2;
 }
 
-/* Mobiilioptimointi: Jos näyttö on pieni (esim. puhelin), 
-   lasketaan kuvien määrää per rivi automaattisesti */
-@media (max-width: 1000px) {
-    .grid { grid-template-columns: repeat(3, 1fr); }
-}
-
-@media (max-width: 600px) {
-    .grid { grid-template-columns: repeat(2, 1fr); }
-}
-/* Pelattu-tila */
+/* 7. PELATTU (BANNED) TILA */
 .card.banned { 
     filter: grayscale(100%); 
-    opacity: 0.2; 
+    opacity: 0.25;
+    cursor: not-allowed;
 }
 
 .card.banned::after {
@@ -195,24 +204,76 @@ input[type="text"]:focus {
     font-size: 1.4rem;
     font-weight: 900;
     border: 4px solid var(--accent);
-    padding: 6px;
-    background: rgba(0,0,0,0.85);
+    padding: 6px 12px;
+    background: rgba(0,0,0,0.9);
     z-index: 10;
-    letter-spacing: 1px;
+    letter-spacing: 2px;
+    pointer-events: none;
 }
 
-/* Napit */
+/* 8. ADMIN JA MODAL TYYLIT */
+.admin-link {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+}
+
+.admin-link a {
+    color: #484f58;
+    text-decoration: none;
+    font-size: 0.75rem;
+    transition: color 0.2s;
+}
+
+.admin-link a:hover {
+    color: #8b949e;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.85);
+    backdrop-filter: blur(4px);
+}
+
+.modal-content {
+    background-color: var(--card);
+    margin: 10% auto;
+    padding: 30px;
+    border: 1px solid var(--border);
+    width: 320px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.modal-content input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin: 10px 0;
+    background: #0f1215;
+    border: 1px solid var(--border);
+    color: white;
+    border-radius: 8px;
+}
+
+/* 9. NAPIT */
 button { 
     padding: 10px 25px; 
     border-radius: 20px; 
     border: none; 
     cursor: pointer; 
     font-weight: bold; 
-    transition: background 0.2s;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
 }
 
 .btn-reset { 
-    background: #30363d; 
+    background: transparent; 
     color: #f85149; 
     border: 1px solid #f85149;
 }
@@ -225,66 +286,51 @@ button {
 .btn-clear {
     background: #30363d;
     color: white;
-    margin-left: 10px;
 }
 
 .btn-clear:hover {
     background: #484f58;
 }
 
-/* Admin-linkki oikeassa yläkulmassa */
-.admin-link {
-    position: absolute;
-    top: 10px;
-    right: 20px;
-}
-.admin-link a {
-    color: #444;
-    text-decoration: none;
-    font-size: 0.8rem;
+/* 10. RESPONSIVISUUS (Mobiili) */
+@media (max-width: 1200px) {
+    .grid { grid-template-columns: repeat(4, 1fr); }
 }
 
-/* Kirjautumisikkunan tyylit */
-.modal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0,0,0,0.8);
+@media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+    input[type="text"] { width: 80%; }
 }
-.modal-content {
-    background-color: var(--card);
-    margin: 15% auto;
-    padding: 30px;
+
+@media (max-width: 600px) {
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .container { padding: 0 10px 10px 10px; }
+    .side-header { font-size: 1.2rem; }
+    .card-name { font-size: 0.75rem; min-height: 35px; }
+}
+.status-filters .status-btn {
+    padding: 8px 18px;
+    background: #2d333b;
     border: 1px solid var(--border);
-    width: 300px;
-    border-radius: 15px;
-    text-align: center;
-}
-.modal-content input {
-    width: 90%;
-    padding: 10px;
-    margin: 10px 0;
-    background: #0f1215;
-    border: 1px solid var(--border);
-    color: white;
-    border-radius: 5px;
-}
-.close {
-    float: right;
+    border-radius: 8px;
+    color: var(--text);
     cursor: pointer;
-    font-size: 20px;
-}
-.nation-chip.active {
-    background-color: #ffcc00; /* Kullanvärinen korostus */
-    color: #000;
-    border-color: #fff;
-    box-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+    font-size: 0.9rem;
+    transition: all 0.2s;
 }
 
-/* Voit myös säätää puoli-nappien värejä */
-.allies-main.active { background-color: #2e5a88 !important; color: white; }
-.axis-main.active { background-color: #882e2e !important; color: white; }
+.status-filters .status-btn:hover {
+    background: #363d44;
+}
+
+.status-filters .status-btn.active {
+    background: #2ea043; /* Vihreä väri osoittamaan aktiivista tilasuodatinta */
+    border-color: #3fb950;
+    color: white;
+}
+
+/* Jos haluat, että "Pelatut" suodatin on punainen aktiivisena: */
+#filter-banned.active {
+    background: var(--accent);
+    border-color: #ff6666;
+}
