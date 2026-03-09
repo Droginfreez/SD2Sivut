@@ -15,17 +15,17 @@
         <h1>Steel Division 2 - Division Tracker</h1>
         
         <div class="controls">
-            <input type="text" id="searchInput" placeholder="Hae divisioonaa..." onkeyup="updateFilters()">
+            <input type="text" id="searchInput" placeholder="Hae divisioonaa..." onkeyup="render()">
     
         <div class="side-filter-group" style="margin-bottom: 15px;">
             <button id="filter-allies" class="nation-chip allies-main" onclick="toggleSideFilter('Allies')">LIITTOUTUNEET</button>
             <button id="filter-axis" class="nation-chip axis-main" onclick="toggleSideFilter('Axis')">AKSELIVALLAT</button>
         </div>
         <div class="status-filters" style="margin-bottom: 15px; display: flex; gap: 10px; justify-content: center;">
-    <button id="filter-all" class="status-btn active" onclick="setStatusFilter('all')">KAIKKI</button>
-    <button id="filter-available" class="status-btn" onclick="setStatusFilter('available')">VAPAAT</button>
-    <button id="filter-banned" class="status-btn" onclick="setStatusFilter('banned')">PELATUT</button>
-</div>
+            <button id="filter-all" class="status-btn active" onclick="setStatusFilter('all')">KAIKKI</button>
+            <button id="filter-available" class="status-btn" onclick="setStatusFilter('available')">VAPAAT</button>
+            <button id="filter-banned" class="status-btn" onclick="setStatusFilter('banned')">PELATUT</button>
+        </div>
 
         <div class="filter-group" id="nationFilters"></div>
 
