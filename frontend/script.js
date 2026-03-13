@@ -14,9 +14,9 @@ const nationsMap = [
     { name: "Jugoslavia", range: [25, 25], side: "Allies" },
     { name: "USA", range: [26, 33], side: "Allies" },
     { name: "Ranska", range: [34, 37], side: "Allies" },
-    { name: "Britit & Commonwealth", range: [38, 48], side: "Allies" },
+    { name: "Britannia & Kansainyhteisö", range: [38, 48], side: "Allies" },
     { name: "Puola", range: [49, 51], side: "Allies" },
-    { name: "Vapaa Italia", range: [52, 52], side: "Allies" },
+    { name: "Italia (Allies)", range: [52, 52], side: "Allies" },
     { name: "Tšekkoslovakia", range: [53, 55], side: "Allies" },
     { name: "Romania (Allies)", range: [56, 58], side: "Allies" },
     { name: "Bulgaria (Allies)", range: [59, 59], side: "Allies" },
@@ -24,7 +24,7 @@ const nationsMap = [
     { name: "Unkari", range: [106, 111], side: "Axis" },
     { name: "Suomi", range: [112, 114], side: "Axis" },
     { name: "Romania (Axis)", range: [115, 117], side: "Axis" },
-    { name: "Fasistinen Italia", range: [118, 118], side: "Axis" }
+    { name: "Italia (Axis)", range: [118, 118], side: "Axis" }
 ];
 
 function getNationInfo(id) {
