@@ -115,7 +115,25 @@ function clearNationFilters() {
     render();
 }
 
-// 4. RENDERÖINTI
+// 4. LASKURI-FUNKTIO
+function updateStats(filteredData) {
+    const statsContainer = document.getElementById('stats-counter');
+    if (!statsContainer) return;
+
+    const totalVisible = filteredData.length;
+    const available = filteredData.filter(d => !d.is_banned).length;
+    const played = totalVisible - available;
+
+    statsContainer.innerHTML = `
+        <div class="stats-grid">
+            <span class="stat-item">Näytetään: <strong>${totalVisible}</strong></span>
+            <span class="stat-item">Vapaana: <strong style="color: #2ea043;">${available}</strong></span>
+            <span class="stat-item">Pelattu: <strong style="color: #ff3e3e;">${played}</strong></span>
+        </div>
+    `;
+}
+
+// 5. RENDERÖINTI
 function render() {
     const container = document.getElementById('main-content');
     if (!container) return;
@@ -126,6 +144,7 @@ function render() {
 
     let currentSide = "";
     let sideDiv = null;
+    let filteredForStats = []; // Kerätään tähän suodatetut divisioonat laskuria varten
 
     divisionsData.forEach((div) => {
         const info = getNationInfo(div.id);
@@ -142,6 +161,9 @@ function render() {
                              (statusFilter === 'banned' && isBanned);
 
         if (matchesSearch && matchesNation && matchesSide && matchesStatus) {
+            // Lisätään laskuriin pääseviin
+            filteredForStats.push(div);
+
             // Luodaan puoli-otsikko (Allies/Axis) tarvittaessa
             if (info.side !== currentSide) {
                 currentSide = info.side;
@@ -171,9 +193,12 @@ function render() {
             grid.appendChild(card);
         }
     });
+
+    // Päivitetään laskuri lopuksi
+    updateStats(filteredForStats);
 }
 
-// 5. REAALIAIKAINEN SEURANTA (Muutokset näkyvät livenä katsojille)
+// 6. REAALIAIKAINEN SEURANTA
 supabase
     .channel('public:divisions')
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'divisions' }, (payload) => {
@@ -186,7 +211,7 @@ supabase
     })
     .subscribe();
 
-// 6. ALUSTUS SIVUN LATAUTUESSA
+// 7. ALUSTUS SIVUN LATAUTUESSA
 document.addEventListener('DOMContentLoaded', () => {
     initNationFilters();
     fetchDivisions();

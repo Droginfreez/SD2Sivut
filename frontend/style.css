@@ -7,7 +7,7 @@
     --border: #30363d;
     --allies-color: #234d7a;
     --axis-color: #8e2c2c;
-    --header-bg: rgba(15, 18, 21, 0.95); /* Läpinäkyvä tausta sticky-efektille */
+    --header-bg: rgba(15, 18, 21, 0.95); 
 }
 
 /* 2. YLEISET TYYLIT */
@@ -16,7 +16,7 @@ body {
     color: var(--text);
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;
-    padding: 0; /* Poistettu padding, jotta sticky ulottuu reunoihin */
+    padding: 0; 
 }
 
 .container { 
@@ -333,4 +333,32 @@ button {
 #filter-banned.active {
     background: var(--accent);
     border-color: #ff6666;
+}
+.stats-container {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 20px;
+    margin: 15px auto;
+    max-width: 600px;
+    text-align: center;
+}
+
+.stats-grid {
+    display: flex;
+    justify-content: space-around;
+    gap: 20px;
+    font-size: 0.95rem;
+}
+
+.stat-item strong {
+    font-size: 1.1rem;
+    margin-left: 5px;
+}
+
+@media (max-width: 600px) {
+    .stats-grid {
+        flex-direction: column;
+        gap: 5px;
+    }
 }
